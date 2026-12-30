@@ -1,0 +1,8 @@
+-r requirements.txt
+biopython
+munch
+pandas
+scipy
+scikit-learn
+torch
+ViennaRNA

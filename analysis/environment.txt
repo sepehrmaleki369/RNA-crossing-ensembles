@@ -1,0 +1,19 @@
+# Software versions for the BICOB 2027 analysis, read off the research workstation.
+# Verified from logs/tools_env.log and logs/setup.log in the project archive.
+
+python            3.11 (conda env), analysis scripts also run on 3.13
+torch             2.11.0+cu128
+ViennaRNA         2.7.2
+RNAstructure      6.6          (bioconda rnastructure-6.6-hde5307d_0)
+scipy             1.18.1       (conda-forge scipy-1.18.1-py315heedce22_1)
+numpy             2.5.4        (conda-forge numpy-2.5.4-py315h11958a5_0)
+matplotlib        3.10.8       (figure generation, local)
+
+# Not recoverable from the archived logs:
+scikit-learn      version not recorded. Used for Ridge, LogisticRegression and
+                  HistGradientBoostingRegressor. The only pin in the archive,
+                  scikit-learn==1.3.0 in code/UFold/UFold.yaml, belongs to UFold's
+                  own Python 3.7 environment and is NOT the analysis environment
+                  (it is incompatible with numpy 2.5.4).
+CParty            commit not recorded; run as released with the CParty publication
+                  cited in the manuscript.
