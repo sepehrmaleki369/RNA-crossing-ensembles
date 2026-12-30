@@ -9,27 +9,7 @@ from pathlib import Path
 from statistics import mean
 from rnacore import f1, CANDS, PRETTY, NESTED_ONLY, consensus_pick, majority_vote
 from fastcross import crossing_set_np
-CANON={frozenset('AU'),frozenset('GC'),frozenset('GU')}
-
-def parse_st(p):
-    lines=p.read_text().splitlines(); seq=None
-    for l in lines:
-        if l.startswith('#'): continue
-        seq=l.strip().upper().replace('T','U'); break
-    pairs=set()
-    for l in lines:
-        m=re.match(r'^S\d+(?:\.\d+)?\s+(\d+)\.\.(\d+)\s+"[^"]*"\s+(\d+)\.\.(\d+)\s+"[^"]*"',l)
-        if m:
-            a,b,c,d=(int(x) for x in m.groups())
-            for k in range(b-a+1):
-                x,y=a-1+k,d-1-k
-                if x!=y: pairs.add((min(x,y),max(x,y)))  # stems may list the same span twice
-        m2=re.match(r'^PK\d+\.\d+\s+(\d+)\s+\S\s+(\d+)\s+\S',l)
-        if m2:
-            i,j=(int(x) for x in m2.groups()); pairs.add((min(i,j)-1,max(i,j)-1))
-    pairs={(i,j) for (i,j) in pairs if 0<=i<len(seq) and 0<=j<len(seq)
-           and frozenset((seq[i],seq[j])) in CANON}
-    return p.stem, seq, pairs
+from references import parse_st
 
 refs=[parse_st(p) for p in sorted(Path('data/ts0_st').glob('*.st'))]
 by_name={name:(seq,pairs) for name,seq,pairs in refs}

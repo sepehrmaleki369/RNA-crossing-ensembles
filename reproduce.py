@@ -49,10 +49,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--work", type=Path, default=Path("replay"))
+    parser.add_argument("--references", type=Path, help="Extracted provider files for the reference-separated archive")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
     data = prepare(args.archive, args.work.resolve())
     print("Verified data archive:", data, flush=True)
+    if (data / 'reference-index.json').exists():
+        if args.references is None:
+            if args.verify_only:
+                return
+            parser.error('Supply the original benchmark files with --references. See DATA-SOURCES.md.')
+        from analysis.references import restore
+        restore(data, args.references.resolve())
     if args.verify_only:
         return
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",

@@ -4,24 +4,22 @@ Sepehr Maleki and Min Xu
 
 This repository contains the scoring and refitting code for the ISMB 2027 study.
 Download the matching [ISMB-2027-data.zip](https://github.com/sepehrmaleki369/rna-crossing-ensembles/releases/download/v1.0.0/ISMB-2027-data.zip) from [release v1.0.0](https://github.com/sepehrmaleki369/rna-crossing-ensembles/releases/tag/v1.0.0). It contains the candidate predictions,
-reference structures, ordered split records, feature matrices, saved decisions,
-figures, manuscript and supplement. The checksum in `manifest.sha256` binds this
+ordered split identifiers, feature matrices, saved decisions, figures, and checksums for the reference records. Obtain the original benchmark files separately using [the source instructions](DATA-SOURCES.md). The checksum in `manifest.sha256` binds this
 checkout to that data release.
 
 ## Reproduce the results
 
-Use Python 3.13.3 and the matching data archive. The replay runs on CPU.
-The working directory must be new. Allow approximately 1 GB of free disk space.
+Use Python 3.13.3, the matching data archive and the extracted reference files. The replay runs on CPU.
+The working directory must be new. Allow approximately 2 GB of free disk space in addition to the original reference files.
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python reproduce.py /path/to/ISMB-2027-data.zip --work replay
+python reproduce.py /path/to/ISMB-2027-data.zip --references /path/to/sources --work replay
 ```
 
-The runner verifies the archive and executes the scripts in order. To check
-the archive alone, add `--verify-only`. The output root is `replay/ISMB-2027/`.
+The runner checks the archive, reconstructs the reference records in the new work directory and verifies their identities before scoring. Use `--verify-only` to stop before the analysis. Without `--references`, this option verifies only the archive. The output root is `replay/ISMB-2027/`.
 
 | Result | Output under the output root |
 |---|---|
@@ -51,7 +49,7 @@ Their separate setup instructions refer to research archives outside this releas
 
 The alternative-label experiment has its own training script. To retrain, use
 a fresh extraction in a separate GPU environment, install `requirements-gpu.txt`
-and run `python ufold_sensitivity/run.py` from the extracted archive root.
+and run `python ufold_sensitivity/run.py` from the prepared replay root.
 Move the supplied `ufold_sensitivity/results/` folder aside first. Completed
 folds are skipped automatically. The original run used five Colab folds and
 four RTX 5090 folds. GPU training can vary across environments. The CPU
@@ -65,5 +63,4 @@ The supplied MFE predictions are already available to the CPU replay.
 
 The upstream scripts come from project commit `7f3f9df`. The two UFold copies
 include the upstream MIT license. Original benchmark records retain the terms
-of their respective providers. See [data sources](DATA-SOURCES.md) and the data archive README for the benchmark
-sources and the distinction between saved outputs and reconstructed steps.
+of their respective providers. See [data sources](DATA-SOURCES.md) for the source files and the checks applied to each record.
