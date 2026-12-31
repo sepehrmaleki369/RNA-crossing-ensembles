@@ -4,6 +4,18 @@ Sepehr Maleki and Min Xu
 
 This release reproduces the primary analyses from stored predictions and feature matrices. The primary output of CParty is its named minimum free energy (MFE) structure. The [original analysis](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/tag/v1.0.0) used a mix of outputs and has a separate code and data version.
 
+## Crossing components and label sensitivity
+
+[analysis/components.py](analysis/components.py) reproduces Tables S17 and S18 using the v1.1.0 predictions, the saved alternative UFold runs and the provider references. No additional data download is needed after the primary replay. Run the following commands from this checkout after completing the primary replay with the work directory `replay`. If you used tag v1.1.0 for that replay, switch back to the checkout containing this script first.
+
+```sh
+cp analysis/components.py replay/ISMB-2027/analysis/
+python replay/ISMB-2027/analysis/components.py
+```
+
+The script checks all 3,865 alternative labels by interval dynamic programming and writes `replay/ISMB-2027/out/components.csv`. It counts components of interleaving base pairs with at least one edge. Exact matches require identical paired coordinates within a component. The output distinguishes partial recovery, coverage with additional pairs and exact matches. The 100 nt split is exploratory.
+
+
 ## Matched family controls
 
 The [v1.2.0 add-on](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/tag/v1.2.0) contains numeric matrices and split IDs for all 18 matched comparisons. See [CPU replay instructions](matched/MATCHED.md) for supplementary Tables S15 and S16. The original primary replay below is unchanged.
