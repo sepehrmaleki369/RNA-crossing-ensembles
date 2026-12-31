@@ -4,6 +4,10 @@ Sepehr Maleki and Min Xu
 
 This release reproduces the primary analyses from stored predictions and feature matrices. The primary output of CParty is its named minimum free energy (MFE) structure. The [original analysis](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/tag/v1.0.0) used a mix of outputs and has a separate code and data version.
 
+## Matched family controls
+
+The [v1.2.0 add-on](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/tag/v1.2.0) contains numeric matrices and split IDs for all 18 matched comparisons. See [CPU replay instructions](matched/MATCHED.md) for supplementary Tables S15 and S16. The original primary replay below is unchanged.
+
 ## Run the analysis
 
 1. Check out tag `v1.1.0` and download [ISMB-2027-data.zip](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/download/v1.1.0/ISMB-2027-data.zip).
