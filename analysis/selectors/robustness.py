@@ -2,6 +2,7 @@
 from collections import Counter
 import gzip, json, csv
 import numpy as np
+MFE = False
 from review_analysis import arrays, read, DATA, BENCH, FAMILIES, METHODS, selected, f1
 from deadline_experiments import OUT, cat, fit_pool
 
@@ -23,7 +24,7 @@ def assess(dataset, data, train, w, training, test, refs):
         if label=='full':
             agreement = data['candidate'][:,:,list(data['candidate_columns']).index('agree_mean')]
         votes = np.array([vote([row[j] for j in pool],r) for row,r in zip(test,truth,strict=True)])
-        consensus = selected(y,np.array(pool)[agreement.argmax(1)])
+        consensus = selected(y,np.array(pool)[(agreement>=agreement.max(1,keepdims=True)-1e-12).argmax(1) if MFE else agreement.argmax(1)])
         ridge = selected(y,np.array(pool)[estimates.argmax(1)])
         results[label] = dict(vote=votes.mean(),consensus=consensus.mean(),ridge=ridge.mean())
         if label=='full':

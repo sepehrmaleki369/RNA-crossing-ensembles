@@ -23,7 +23,7 @@ def save(fig,name):
     print('wrote', name+'.pdf')
 
 # ---------------- Figure: pool composition sweep ----------------
-sweep = json.load(open('out/sweep.json'))
+sweep = json.load(open('out/uniform_sweep.json'))
 fig, axes = plt.subplots(1, 2, figsize=(4.8, 1.80), layout='constrained')
 rng = np.random.default_rng(0)
 for ax, (ckey, vkey, ylab, title) in zip(axes, [

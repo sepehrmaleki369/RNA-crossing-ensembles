@@ -6,6 +6,13 @@ import matplotlib.pyplot as plt
 
 root = Path(__file__).resolve().parents[1]
 metrics = json.loads((root / 'out/cross_benchmark.json').read_text())['metrics']
+mfe = json.loads((root / 'out/mfe_controls.json').read_text())['ArchiveII']
+for rule in ('consensus','two_votes'):
+    metrics['ArchiveII'][rule] = mfe[rule]
+uniform=json.loads((root / 'out/uniform.json').read_text())['scores']
+for key in ('tmRNA','RNaseP','grp1','telomerase','16s','23s'):
+    for rule in ('consensus','two_votes','ufold'):
+        metrics[key][rule]['any_partner']=uniform[rule]['families'][key]['any_partner']
 out = root / 'out/figures'
 out.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({'font.family': 'STIXGeneral', 'font.size': 12, 'pdf.fonttype': 42,

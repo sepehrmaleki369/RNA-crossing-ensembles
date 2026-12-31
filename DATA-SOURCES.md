@@ -30,3 +30,7 @@ python reproduce.py /path/to/ISMB-2027-data.zip --references /path/to/sources --
 ```
 
 The archive contains a reference index with the ordered names and SHA-256 digests of each sequence and sorted reference pair list. The runner validates 12,257 records before scoring. The prepared work directory contains the restored input files and should be kept separate from the release archive. The supplied predictions and features come from the study. The original sequence and structure files remain with their providers.
+
+## Additional external evaluation
+
+Download [Rfam 15.1 seed alignments](https://ftp.ebi.ac.uk/pub/databases/Rfam/15.1/Rfam.seed.gz) into the same source folder. Retain the compressed file. The runner validates the file digest, rebuilds the 302 projected labels from the ordered manifest and verifies every sequence hash. These annotations are family consensus projections. The frozen protocol accompanies the predictions in analysis/frozen/.

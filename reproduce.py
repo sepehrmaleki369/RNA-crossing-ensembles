@@ -10,14 +10,12 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 STEPS = (
-    "analysis/repro.py", "analysis/a_concealment.py", "analysis/a2_inversion.py",
-    "analysis/b_sweep.py", "analysis/d_remedy.py", "analysis/c_ts0.py",
-    "analysis/e_stats.py", "analysis/g_reviewfix.py", "analysis/i_validity.py",
-    "analysis/j_partner.py", "analysis/f_inversion2.py", "analysis/f_figures.py",
-    "analysis/selectors/review_analysis.py", "analysis/selectors/robustness.py",
-    "analysis/coverage.py", "analysis/holdout_controls.py", "analysis/verify_review.py",
-    "analysis/cross_benchmark.py", "analysis/matched_pool.py",
-    "analysis/partner_comparison.py", "ufold_sensitivity/compare.py",
+    "analysis/cache_inputs.py", "analysis/cross_benchmark.py",
+    "analysis/mfe_sensitivity.py", "analysis/mfe_controls.py",
+    "analysis/selectors/mfe_refit.py", "analysis/selectors/complete_selectors.py",
+    "analysis/uniform.py", "analysis/uniform_sweep.py",
+    "analysis/f_inversion2.py", "analysis/f_figures.py", "analysis/partner_comparison.py",
+    "analysis/frozen_beta.py", "ufold_sensitivity/compare.py",
 )
 
 
@@ -61,14 +59,27 @@ def main():
             parser.error('Supply the original benchmark files with --references. See DATA-SOURCES.md.')
         from analysis.references import restore
         restore(data, args.references.resolve())
+        from analysis.frozen_inputs import restore_frozen
+        restore_frozen(data / 'analysis/frozen', args.references.resolve())
     if args.verify_only:
         return
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",
                MKL_NUM_THREADS="1", MPLBACKEND="Agg", PYTHONDONTWRITEBYTECODE="1")
+    # Remove archived copies so a missing replay output cannot pass the check.
+    expected = {}
+    for line in (ROOT / 'expected.sha256').read_text().splitlines():
+        digest, path = line.split('  ', 1)
+        target = data / path
+        assert target.is_relative_to(data/'out') and '..' not in Path(path).parts
+        expected[target] = digest
+        target.unlink(missing_ok=True)
     for script in STEPS:
         print("Running", script, flush=True)
         subprocess.run([sys.executable, script], cwd=data, env=env, check=True)
-    print("Finished. See out/review_checks.json and ufold_sensitivity/results/ufold_optimal.json.")
+    for path, digest in expected.items():
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Replay output differs from the tested release: {path.name}. Check versions and platform.")
+    print("Verified",len(expected),"outputs. See out/uniform.json and out/all_selectors/summary.json.")
 
 
 if __name__ == "__main__":

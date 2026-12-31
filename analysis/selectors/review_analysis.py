@@ -6,6 +6,7 @@ from pathlib import Path
 import csv, json, gzip
 from collections import Counter
 import numpy as np
+MFE = False
 from scipy.stats import spearmanr
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import GroupKFold
@@ -108,7 +109,7 @@ def evaluate(ds, rows, data, train, weights, groups):
     x = np.concatenate([np.repeat(ts[:,None,:],9,1),tc],2)
     z = np.concatenate([np.repeat(s[:,None,:],9,1),c],2)
     agreement = c[:,:,cn.index('agree_mean')]
-    base = agreement.argmax(1)
+    base = (agreement>=agreement.max(1,keepdims=True)-1e-12).argmax(1) if MFE else agreement.argmax(1)
     pred = score(x,ty,weights,z)
     np.savez_compressed(OUT/(ds+"_estimates.npz"), estimates=pred, observed=y, agreement=agreement)
     full = pred.argmax(1)

@@ -18,7 +18,7 @@ plt.rcParams.update({'font.size':8,'axes.spines.top':False,'axes.spines.right':F
                      'axes.edgecolor':'#94a1ae','pdf.fonttype':42,'axes.axisbelow':True,
                      'font.family':'sans-serif'})
 
-rnas = pickle.load(open('out/rnas.pkl','rb'))
+rnas = pickle.load(open('out/uniform.pkl','rb'))
 for r in rnas: r['xc']={c:crossing_set_np(r['cands'][c]) for c in CANDS}
 cross_refs=[r for r in rnas if r['cross_truth']]
 TOTC=sum(len(r['cross_truth']) for r in cross_refs)

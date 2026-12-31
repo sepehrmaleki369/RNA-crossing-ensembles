@@ -2,15 +2,13 @@
 
 Sepehr Maleki and Min Xu
 
-This repository contains the scoring and refitting code for the ISMB 2027 study.
-Download the matching [ISMB-2027-data.zip](https://github.com/sepehrmaleki369/rna-crossing-ensembles/releases/download/v1.0.0/ISMB-2027-data.zip) from [release v1.0.0](https://github.com/sepehrmaleki369/rna-crossing-ensembles/releases/tag/v1.0.0). It contains the candidate predictions,
-ordered split identifiers, feature matrices, saved decisions, figures, and checksums for the reference records. Obtain the original benchmark files separately using [the source instructions](DATA-SOURCES.md). The checksum in `manifest.sha256` binds this
-checkout to that data release.
+This release reproduces the primary analyses from stored predictions and feature matrices. The primary output of CParty is its named minimum free energy (MFE) structure. The [original analysis](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/tag/v1.0.0) used a mix of outputs and has a separate code and data version.
 
-## Reproduce the results
+## Run the analysis
 
-Use Python 3.13.3, the matching data archive and the extracted reference files. The replay runs on CPU.
-The working directory must be new. Allow approximately 2 GB of free disk space in addition to the original reference files.
+1. Check out tag `v1.1.0` and download [ISMB-2027-data.zip](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/download/v1.1.0/ISMB-2027-data.zip).
+2. Obtain the reference files following [DATA-SOURCES.md](DATA-SOURCES.md), including the Rfam 15.1 seed archive. Original benchmarks are excluded from the archive.
+3. Use Python 3.13.3 with the pinned dependencies and a fresh replay directory. The replay uses CPU and requires about 2 GB of working space in addition to the reference files.
 
 ```sh
 python3 -m venv .venv
@@ -19,25 +17,27 @@ python -m pip install -r requirements.txt
 python reproduce.py /path/to/ISMB-2027-data.zip --references /path/to/sources --work replay
 ```
 
-The runner checks the archive, reconstructs the reference records in the new work directory and verifies their identities before scoring. Use `--verify-only` to stop before the analysis. Without `--references`, this option verifies only the archive. The output root is `replay/ISMB-2027/`.
+The runner verifies the archive manifest, restores references using the provider files and checks record identity. Pass `--verify-only` to stop after input verification. Omit `--references` with this flag for an archive-only integrity check. The full run removes the archived copies of the checked outputs, rebuilds them and checks their SHA-256 digests against `expected.sha256`. Library and hardware differences can affect floating-point results. The output root is `replay/ISMB-2027/out/`.
 
-| Result | Output under the output root |
+## Map from the paper to results
+
+| Analysis | Output relative to the output root |
 |---|---|
-| Table 1 and supplement Tables S6–S7 | `out/partner.json` |
-| Table 2 and nine family holdouts | `analysis/selectors/diagnostics/scores.csv` |
-| All 72 family-omission refits | `analysis/selectors/deadline_results/robustness.json` |
-| Two-stage analysis | `out/remedy.json` |
-| Table 4, paired counts and per-RNA metrics | `out/cross_benchmark.json`, `out/cross_benchmark_per_rna.csv` |
-| Table S8, nine IPknot substitutions | `out/matched_pool.json` |
-| Figures 1–3 | `out/figures/` |
-| TS0 identity, β-grid, CParty and calibration checks | `out/review_checks.json` |
-| Risk and coverage | `out/coverage.csv` |
-| UFold nesting sensitivity | `ufold_sensitivity/results/ufold_optimal.json` |
+| Table 1, agreement, partner counts, family contrasts, Tables S3 and S5 | `uniform.json` |
+| Table 2, all four refitted selectors and 72 omission fits | `all_selectors/summary.json`, `all_selectors/diagnostics/scores.csv`, `all_selectors/deadline_results/robustness.json` |
+| Table 3, same-score matching, paired intervals and false flags | `mfe_sensitivity.json` |
+| Table 4, per-RNA results, external comparisons | `cross_benchmark.json`, `cross_benchmark_per_rna.csv` |
+| Figure 2, all 126 pools and matched positive-RNA analysis | `uniform_sweep.json` |
+| Figures 1–3, S1 | `figures/` |
+| IPknot substitutions and TS0 | `mfe_controls.json` |
+| Coverage and ranking | `mfe_coverage.csv`, `all_selectors/diagnostics/ranking.csv` |
+| Frozen Rfam comparison | `frozen_beta.json` |
+| Five-feature and full ridge including all 81 ArchiveII blocks | `mfe_refit.json` |
+| Alternative nesting rule | `../ufold_sensitivity/results/ufold_optimal.json` |
 
-The replay should recover 39 consensus crossing matches, 509 with two votes,
-and 23 ridge wins in 72 omission refits. The nesting comparison should give
-8,462 original and 5,538 alternative-label matches across 3,865 RNAs. Table 4 should show 361 two-vote partner matches in ArchiveII and 800 in PseudoBase.
+Checkpoints for the replay include 39 consensus and 509 two-vote status matches, 24 and 361 partner matches, and 26 and 70 flagged nested references. The refitted ridge beats consensus in 21 of 72 fitting-family omissions. The family-level analysis resamples the six families with positive references for crossing recall and all nine for all-pair F1. The matched pool comparison averages over the same 1,008 positive RNAs for each metric. Pools share candidates and test cases.
 
+The runner uses the uniform scripts for primary results. Historical scripts and pilot results are retained for context. The earlier sequence-disjoint selector fitting procedure is distinct from the supplementary family-grouping pilot. The original exploratory weight-grid and mixed-output diagnostics belong to the v1.0.0 analysis.
 ## Scope
 
 The replay starts from saved candidate structures and features. It refits the

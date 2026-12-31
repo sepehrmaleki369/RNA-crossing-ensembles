@@ -96,12 +96,15 @@ def aggregate(rows,m):
 
 def main():
     sets=collections.defaultdict(list)
+    cp={'ArchiveII':read('cparty_mfe.json'),'TS0':json.loads((root/'analysis/mfe/bp_mfe.json').read_text())}
     spans=collections.defaultdict(lambda:collections.Counter())
     for dataset,f,r,p,ip in load():
         truth=set(map(tuple,r.get('truth',r.get('true_pairs'))))
         tc=cross(truth)
         nrel=relation_count(truth)
         c={k:set(map(tuple,p[k])) for k in CANDS}
+        if dataset in cp:
+            c['cparty_noinput']=set(map(tuple,cp[dataset][r['name']]['pairs']))
         methods=combine(c,CANDS)
         methods.update(ufold=c['ufold'],probknot=c['rs_probknot'],cparty=c['cparty_noinput'])
         if ip is not None:
@@ -135,7 +138,7 @@ def main():
     assert summaries['ArchiveII']['two_votes']['partner']==361
     assert summaries['ArchiveII']['consensus']['status']==39
     assert summaries['ArchiveII']['ipknot']['status']==4389
-    assert summaries['TS0']['two_votes']['status']==111
+    assert summaries['TS0']['two_votes']['status']==121
     assert summaries['TS0']['consensus']['reference_pairs']==2973
     assert summaries['pseudobase']['ufold']['status']==720
     assert summaries['pdb_unique_partners']['consensus']['n']==48
