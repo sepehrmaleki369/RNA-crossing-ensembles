@@ -1,0 +1,3 @@
+{"id":"changed","family":"A","reference":"([..).].","prediction":"(.[.)..]"}
+{"id":"exact","family":"A","length":8,"reference":[[0,4],[1,6]],"prediction":[[0,4],[1,6]]}
+{"id":"false-positive","family":"B","reference":"(......)","prediction":"([..).]."}

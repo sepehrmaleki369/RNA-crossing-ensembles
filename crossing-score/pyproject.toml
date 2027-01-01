@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rna-crossing-score"
+version = "1.0.0"
+description = "Compare RNA base pairs, crossing status and recovery of crossing partners"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+rna-crossing-score = "rna_crossing_score:main"
+
+[tool.setuptools]
+py-modules = ["rna_crossing_score"]

@@ -4,6 +4,21 @@ Sepehr Maleki and Min Xu
 
 This release reproduces the primary analyses from stored predictions and feature matrices. The primary output of CParty is its named minimum free energy (MFE) structure. The [original analysis](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/tag/v1.0.0) used a mix of outputs and has a separate code and data version.
 
+## Score new RNA structures
+
+[RNA crossing scores](crossing-score/README.md) computes all-pair F1, crossing-status matches and correct crossing partners for dot-bracket structures or pair lists. This standalone tool requires Python 3.10 or later. It runs without the study data or a GPU.
+
+```sh
+python3 crossing-score/rna_crossing_score.py '([..).].' '(.[.)..]'
+python3 crossing-score/rna_crossing_score.py --jsonl crossing-score/examples/toy.jsonl
+```
+
+The first example has one crossing-status match and no partner matches. The [v1.4.0 release](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/tag/v1.4.0) includes the standalone tool and the [ArchiveII single-candidate omissions](crossing-score/omissions.csv) for Tables S21 and S22. Follow the [replay instructions](crossing-score/README.md#reproduce-the-archiveii-omissions) to regenerate the table data.
+
+## BPfold family holdouts
+
+The [v1.3.0 archive](https://github.com/sepehrmaleki369/RNA-crossing-ensembles/releases/tag/v1.3.0) contains the exploratory BPfold predictions and replay for Tables S19 and S20. Extract the archive and follow BPfold/README.md after the primary replay.
+
 ## Crossing components and label sensitivity
 
 [analysis/components.py](analysis/components.py) reproduces Tables S17 and S18 using the v1.1.0 predictions, the saved alternative UFold runs and the provider references. No additional data download is needed after the primary replay. Run the following commands from this checkout after completing the primary replay with the work directory `replay`. If you used tag v1.1.0 for that replay, switch back to the checkout containing this script first.
